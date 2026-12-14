@@ -104,7 +104,7 @@ func updateMini(action string) {
 		}
 		return 0
 	})
-	hr := method(core, 29, uintptr(unsafe.Pointer(w(miniScript(action)))), h)
+	hr := method(core, 29, uintptr(unsafe.Pointer(w(miniScript(action, showPlayer && dark)))), h)
 	rel(h)
 	if failed(hr) {
 		miniPending = false
@@ -968,7 +968,7 @@ func navControls() []control {
 			a[i].icon = ""
 		}
 	}
-	a = append(a, control{rect{12, height - 129, side - 12, height - 94}, "About", "about", "", false, false})
+	a = append(a, control{rect{12, height - 103, side - 12, height - 68}, "About", "about", "", false, false})
 	return a
 }
 func toolbarControls() []control {
@@ -1093,7 +1093,6 @@ func paintUI(dc uintptr) {
 		text(dc, rect{15, y + 33, side - 15, y + 58}, tr(s), orange, smallFont, 0x25)
 	}
 	text(dc, rect{labelX, height - 61, side - 8, height - 36}, "Version "+appVersion, dim, smallFont, 0x24|0x8000)
-	text(dc, rect{8, height - 91, side - 8, height - 65}, projectAuthor, orange, smallFont, 0x25|0x8000)
 	footer := "Unofficial app"
 	if side < 150 {
 		footer = "Unofficial"
@@ -1369,8 +1368,11 @@ func windowProc(h uintptr, m uint32, a, z uintptr) uintptr {
 		if !closing {
 			ticks++
 			applyVolume()
-			if player.core != 0 && !showPlayer {
+			if player.core != 0 {
+				// Poll the full player too, to restore its glyph in dark mode.
 				updateMini("")
+			}
+			if player.core != 0 && !showPlayer {
 				title := stringOut(player.core, 48)
 				if title == "" {
 					title = "Audible player"

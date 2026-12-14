@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.6
+
+- Restored a high-contrast play/pause glyph in the full Cloud Player in dark mode when playback state can be identified.
+- Preserved the original player button, click target and accessibility labels.
+- No change to audiobook playback or content protection.
+
+## 0.3.5
+
+- Removed the visible author label from the sidebar and tightened the footer spacing.
+- Retained author attribution in About, the README and license notices.
+
 ## 0.3.4
 
 - Added centered previous/next chapter, 30-second seek and play/pause controls to the minimized player.

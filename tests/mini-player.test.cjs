@@ -28,3 +28,28 @@ assert.equal(run('miniToggle').sent,true);assert.equal(calls.at(-1),'inner');
 buttons=[el('other',{'aria-label':'Chapitre précédent'})];assert.equal(run('miniPrevious').sent,true);
 location.hostname='www.amazon.ca';assert.equal(run('miniPrevious').sent,false);
 console.log('Mini-player DOM fixtures passed.');
+
+// A small DOM fixture for the full-player glyph correction.
+location.hostname='www.audible.ca';
+let painted=null;
+const makeNode=()=>({style:{},setAttribute(){},appendChild(child){this.firstElementChild=child;},remove(){painted=null;}});
+const toggle=el('play',{'aria-label':'Play'}, {getBoundingClientRect:()=>({left:10,top:20,width:56,height:56}),contains:()=>false});
+buttons=[toggle];
+ctx.document.createElement=makeNode;
+ctx.document.documentElement={appendChild:node=>{painted=node;}};
+ctx.document.getElementById=id=>id==='audible-desktop-transport-glyph'?painted:null;
+ctx.document.elementFromPoint=()=>toggle;
+ctx.window={addEventListener(){}};
+function paint(repair=true){return vm.runInNewContext(`(${script})("",${repair})`,ctx);}
+assert.equal(paint().known,true);
+assert.equal(painted.style.width,'53.76px');
+assert.match(painted.firstElementChild.style.clipPath,/95% 50%/);
+assert.equal(painted.style.visibility,'visible');
+buttons=[el('play',{'aria-label':'Pause'},{getBoundingClientRect:toggle.getBoundingClientRect,contains:()=>false})];
+ctx.document.elementFromPoint=()=>buttons[0];
+assert.equal(paint().playing,true);
+assert.match(painted.firstElementChild.style.clipPath,/60%/);
+paint(false);assert.equal(painted,null);
+paint();assert.ok(painted);
+ctx.document.elementFromPoint=()=>({});paint();assert.equal(painted,null);
+console.log('Full-player play/pause glyph fixtures passed.');

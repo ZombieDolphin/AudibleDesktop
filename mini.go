@@ -71,4 +71,6 @@ func (s miniState) enabled(action string) bool {
 	}
 	return false
 }
-func miniScript(action string) string { return "(" + miniPlayerJS + ")(" + strconv.Quote(action) + ")" }
+func miniScript(action string, repairIcon bool) string {
+	return "(" + miniPlayerJS + ")(" + strconv.Quote(action) + "," + strconv.FormatBool(repairIcon) + ")"
+}

@@ -1,6 +1,6 @@
 # Audible Desktop
 
-**Version 0.3.4 · Windows x64 · Unofficial Audible Canada desktop client**
+**Version 0.3.6 · Windows x64 · Unofficial Audible Canada desktop client**
 
 Created and maintained by **zombiedolphin**. Released under the [MIT License](LICENSE).
 
@@ -21,7 +21,7 @@ Requires Windows 10/11 x64 and Microsoft Edge WebView2 Runtime. WebView2 is not 
 - Centered mini-player transport controls: previous/next chapter, back/forward 30 seconds, and play/pause. Controls depend on the official player exposing its buttons; unavailable actions are disabled. Open the full player if needed.
 - Application-specific volume and mute, separate from the Windows master volume.
 - Startup page preference: last tab, home or library.
-- Dark native shell; configurable website appearance.
+- Dark native shell; configurable website appearance. High-contrast play/pause glyph for the full Cloud Player in dark mode when its playback state is detectable.
 - Six native interface languages, saved automatically: English (default), French, Spanish, Korean, Japanese, Simplified Chinese.
 
 The language setting translates the native interface only. The embedded Audible Canada website is controlled by Audible; the app requests French for French and English for the other five languages. Audible may retain account-specific website language or redirect. Actual book titles are not translated.
@@ -63,7 +63,7 @@ On non-Windows hosts, run `go test ./...` with the native host defaults before c
 
 ## Validation and limitations
 
-The release was cross-compiled for Windows x64; adaptive sizing and localization unit tests ran on Linux; the mini-player bridge was tested with simulated player DOM fixtures. Actual player button dispatch is not verified on Windows. Windows UI, font rendering, login, protected Audible playback and live resizing have not been verified for this release. The native WebView2 host can use an official loader if present, otherwise it uses an installed runtime entry point that may change with WebView2 updates. DRM and playback remain handled by the Audible website and the runtime. The website's minimum layout width can still cause scrolling at extreme window sizes.
+The release was cross-compiled for Windows x64; adaptive sizing and localization unit tests ran on Linux; the mini-player bridge was tested with simulated player DOM fixtures. The full-player icon correction is tested with simulated DOM controls; live Audible rendering and actual player button dispatch are not verified on Windows. Windows UI, font rendering, login, protected Audible playback and live resizing have not been verified for this release. The native WebView2 host can use an official loader if present, otherwise it uses an installed runtime entry point that may change with WebView2 updates. DRM and playback remain handled by the Audible website and the runtime. The website's minimum layout width can still cause scrolling at extreme window sizes.
 
 ## Legal
 

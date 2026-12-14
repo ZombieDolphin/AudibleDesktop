@@ -24,7 +24,7 @@ func TestMiniState(t *testing.T) {
 	if !s.enabled("miniToggle") || !s.enabled("miniBack") || s.enabled("miniForward") || s.enabled("unknown") {
 		t.Fatal("incorrect availability")
 	}
-	if !strings.HasSuffix(miniScript("miniToggle"), `)("miniToggle")`) {
+	if !strings.HasSuffix(miniScript("miniToggle", true), `)("miniToggle",true)`) {
 		t.Fatal("invalid script wrapper")
 	}
 }
