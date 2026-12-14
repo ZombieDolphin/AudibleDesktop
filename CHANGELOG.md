@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.7
+
+- Always store runtime data under `%LOCALAPPDATA%\AudibleDesktop\data` by default.
+- Removed the implicit development-workspace preference; the explicit `AUDIBLE_DESKTOP_HOME` override remains available.
+- Added data path regression tests and documented optional manual profile migration. Existing data is not deleted or automatically moved.
+
 ## 0.3.6
 
 - Restored a high-contrast play/pause glyph in the full Cloud Player in dark mode when playback state can be identified.

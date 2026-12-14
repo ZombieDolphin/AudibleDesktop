@@ -1,6 +1,6 @@
 # Audible Desktop
 
-**Version 0.3.6 · Windows x64 · Unofficial Audible Canada desktop client**
+**Version 0.3.7 · Windows x64 · Unofficial Audible Canada desktop client**
 
 Created and maintained by **zombiedolphin**. Released under the [MIT License](LICENSE).
 
@@ -28,7 +28,11 @@ The language setting translates the native interface only. The embedded Audible 
 
 ## Data and portability
 
-The executable is portable; the browser profile and preferences are persistent, not embedded in the executable. On a machine with `E:\ChatGPT_Work` the application uses `E:\ChatGPT_Work\AudibleDesktop\data`, preserving the existing project profile. Otherwise it uses `%LOCALAPPDATA%\AudibleDesktop\data`. To explicitly choose a different absolute directory, set `AUDIBLE_DESKTOP_HOME` to that directory before launching. Only one instance may use the profile at a time. Never commit the data directory, which can contain authenticated session cookies.
+The executable is portable; the browser profile and preferences are persistent, not embedded in the executable. By default, the application always uses `%LOCALAPPDATA%\AudibleDesktop\data` for the current Windows user, regardless of the executable's location or any development workspace. To explicitly choose a different absolute directory, set `AUDIBLE_DESKTOP_HOME` to that directory before launching. Only one instance may use the profile at a time. Never commit the data directory, which can contain authenticated session cookies.
+
+### Upgrading from an older profile location
+
+Close all Audible Desktop instances first. If you want to retain your existing preferences and browser profile, copy the old `data` directory into `%LOCALAPPDATA%\AudibleDesktop\` before starting the new version, provided the destination does not already contain a profile. Keep the original as a backup until you have verified the new version. No automatic migration or deletion is performed. Audible may require you to sign in again.
 
 ## Build from source
 
@@ -50,6 +54,7 @@ On non-Windows hosts, run `go test ./...` with the native host defaults before c
 ### Repository layout
 
 - `main_windows_amd64.go`: native window, WebView2 host, playback and audio mixer.
+- `profile.go`: standard per-user data path and explicit override.
 - `adaptive.go`: adaptive sidebar and zoom calculations.
 - `mini.go`, `mini_player.js`: responsive transport layout and bridge to the official player buttons.
 - `i18n.go`: language resources and storefront selection.
@@ -63,7 +68,7 @@ On non-Windows hosts, run `go test ./...` with the native host defaults before c
 
 ## Validation and limitations
 
-The release was cross-compiled for Windows x64; adaptive sizing and localization unit tests ran on Linux; the mini-player bridge was tested with simulated player DOM fixtures. The full-player icon correction is tested with simulated DOM controls; live Audible rendering and actual player button dispatch are not verified on Windows. Windows UI, font rendering, login, protected Audible playback and live resizing have not been verified for this release. The native WebView2 host can use an official loader if present, otherwise it uses an installed runtime entry point that may change with WebView2 updates. DRM and playback remain handled by the Audible website and the runtime. The website's minimum layout width can still cause scrolling at extreme window sizes.
+The release was cross-compiled for Windows x64; data path, adaptive sizing and localization unit tests ran on Linux; the mini-player bridge was tested with simulated player DOM fixtures. The full-player icon correction is tested with simulated DOM controls; live Audible rendering and actual player button dispatch are not verified on Windows. Windows UI, font rendering, login, protected Audible playback and live resizing have not been verified for this release. The native WebView2 host can use an official loader if present, otherwise it uses an installed runtime entry point that may change with WebView2 updates. DRM and playback remain handled by the Audible website and the runtime. The website's minimum layout width can still cause scrolling at extreme window sizes.
 
 ## Legal
 

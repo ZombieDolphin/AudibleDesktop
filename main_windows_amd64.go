@@ -1415,20 +1415,13 @@ func windowProc(h uintptr, m uint32, a, z uintptr) uintptr {
 }
 func main() {
 	runtime.LockOSThread()
-	// The executable may run from the Desktop, a USB drive or any directory.
-	// Prefer the existing authorized workspace; other PCs use their local application data directory.
-	root = `E:\ChatGPT_Work\AudibleDesktop`
-	if _, err := os.Stat(`E:\ChatGPT_Work`); os.IsNotExist(err) {
-		if local := os.Getenv("LOCALAPPDATA"); local != "" {
-			root = filepath.Join(local, "AudibleDesktop")
-		}
-	}
-	if custom := strings.TrimSpace(os.Getenv("AUDIBLE_DESKTOP_HOME")); custom != "" {
-		if !filepath.IsAbs(custom) {
-			alert(tr("AUDIBLE_DESKTOP_HOME must be an absolute Windows path."))
-			return
-		}
-		root = filepath.Clean(custom)
+	// Keep runtime data in the current user's application data directory.
+	// An explicit environment override is available for advanced users.
+	var err error
+	root, err = profileRoot(os.Getenv("LOCALAPPDATA"), os.Getenv("AUDIBLE_DESKTOP_HOME"))
+	if err != nil {
+		alert(tr(err.Error()))
+		return
 	}
 	data = filepath.Join(root, "data")
 	if e := os.MkdirAll(data, 0700); e != nil {

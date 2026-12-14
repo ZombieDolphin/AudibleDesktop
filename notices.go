@@ -3,7 +3,7 @@ package main
 
 import _ "embed"
 
-const appVersion = "0.3.6"
+const appVersion = "0.3.7"
 const projectAuthor = "zombiedolphin"
 
 // Keep the notices in the standalone executable so they can be read without
