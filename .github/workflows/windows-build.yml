@@ -1,0 +1,43 @@
+name: Windows x64 build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      GOOS: windows
+      GOARCH: amd64
+      CGO_ENABLED: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run unit tests
+        run: go test ./...
+      - name: Test mini-player bridge
+        run: node tests/mini-player.test.cjs
+      - name: Build portable executable
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path build | Out-Null
+          go build -trimpath -ldflags='-s -w -H=windowsgui' -o build/AudibleDesktop.exe .
+          Copy-Item LICENSE, AUTHORS.md -Destination build/
+          Copy-Item third_party -Destination build/ -Recurse
+          $hash = (Get-FileHash build/AudibleDesktop.exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  AudibleDesktop.exe" | Set-Content -Encoding ascii build/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AudibleDesktop-Windows-x64
+          path: build/

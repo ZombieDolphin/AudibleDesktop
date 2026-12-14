@@ -1,0 +1,14 @@
+# Private runtime data must never be committed.
+/data/
+/WebView2/
+/preferences.txt
+/portable.log
+*.log
+.env
+*.tmp
+*.test.exe
+.vscode/
+.idea/
+.DS_Store
+
+/build/
