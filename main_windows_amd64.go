@@ -701,7 +701,7 @@ func layout() {
 		method(browser.controller, 4, b(!showPlayer && tab != "Options"))
 	}
 	if player.controller != 0 {
-		pr := rect{side + 18, top + 10, width - 18, height - 10}
+		pr := rect{side + 18, top + 10, width - 18, height - playerVolumeH - 10}
 		method(player.controller, 6, uintptr(unsafe.Pointer(&pr)))
 		applyFit(player, pr, true)
 		method(player.controller, 4, b(showPlayer))
@@ -725,7 +725,17 @@ func applyFit(v view, r rect, isPlayer bool) {
 		log(fmt.Sprintf("Adaptive zoom: 0x%08X", uint32(hr)))
 	}
 }
-func setVolume(v int) { volume = clamp(v); muted = false; save(); applyVolume(); redraw() }
+func setVolume(v int) {
+	v = clamp(v)
+	if v == volume && !muted {
+		return
+	}
+	volume = v
+	muted = false
+	save()
+	applyVolume()
+	redraw()
+}
 func toggleMute() {
 	muted = !muted
 	if !muted && volume == 0 {
@@ -864,6 +874,7 @@ var side int32 = 208
 
 const top int32 = 76
 const miniH int32 = 78
+const playerVolumeH int32 = 48
 
 var bg = rgb(16, 17, 20)
 var bar = rgb(21, 23, 27)
@@ -999,15 +1010,63 @@ func miniControls() []control {
 		playIcon = "\uE769"
 	}
 	a = append(a,
-		control{rect{x, y + 18, x + 42, y + 60}, "", "miniPrevious", "\uE892", false, false},
-		control{rect{x + 48, y + 18, x + 90, y + 60}, "−30", "miniBack", "", false, false},
-		control{rect{x + 96, y + 13, x + 140, y + 65}, "", "miniToggle", playIcon, false, true},
-		control{rect{x + 146, y + 18, x + 188, y + 60}, "+30", "miniForward", "", false, false},
-		control{rect{x + 194, y + 18, x + 236, y + 60}, "", "miniNext", "\uE893", false, false},
+		control{rect{x, y + 4, x + 42, y + 42}, "", "miniPrevious", "\uE892", false, false},
+		control{rect{x + 48, y + 4, x + 90, y + 42}, "−30", "miniBack", "", false, false},
+		control{rect{x + 96, y + 1, x + 140, y + 45}, "", "miniToggle", playIcon, false, true},
+		control{rect{x + 146, y + 4, x + 188, y + 42}, "+30", "miniForward", "", false, false},
+		control{rect{x + 194, y + 4, x + 236, y + 42}, "", "miniNext", "\uE893", false, false},
 	)
 	return a
 }
 func sliderRect() rect { return rect{side + 44, 204, width - 120, 230} }
+
+func compactVolumeGeometry() volumeGeometry {
+	return miniVolumeLayout(side, width, height-miniH)
+}
+func fullVolumeGeometry() volumeGeometry {
+	return fullVolumeLayout(side, width, height-playerVolumeH)
+}
+func volumeSlider(g volumeGeometry) rect {
+	return rect{g.TrackLeft, g.Top, g.TrackRight + 1, g.Bottom}
+}
+func volumeMuteButton(g volumeGeometry) control {
+	icon := "\uE767"
+	if muted || volume == 0 {
+		icon = "\uE74F"
+	}
+	return control{rect{g.MuteLeft, g.Top, g.MuteRight, g.Bottom}, "", "mute", icon, muted || volume == 0, false}
+}
+func drawVolumeSlider(dc uintptr, sr rect) {
+	cy := (sr.T + sr.B) / 2
+	limit := sr.R - 1
+	pos := sr.L + int32(volume)*(limit-sr.L)/100
+	color := orange
+	if muted {
+		color = dim
+	}
+	rounded(dc, rect{sr.L, cy - 3, limit, cy + 3}, 6, outline, outline)
+	if pos > sr.L {
+		rounded(dc, rect{sr.L, cy - 3, pos, cy + 3}, 6, color, color)
+	}
+	rounded(dc, rect{pos - 6, cy - 6, pos + 6, cy + 6}, 12, color, color)
+}
+func drawVolumeStrip(dc uintptr, g volumeGeometry) {
+	drawControl(dc, volumeMuteButton(g))
+	drawVolumeSlider(dc, volumeSlider(g))
+	text(dc, rect{g.ValueLeft, g.Top, g.ValueRight, g.Bottom}, fmt.Sprintf("%d%%", volume), orange, smallFont, 0x25)
+}
+func visibleSliders() []rect {
+	var result []rect
+	if showPlayer && player.core != 0 {
+		result = append(result, volumeSlider(fullVolumeGeometry()))
+	} else if tab == "Options" {
+		result = append(result, sliderRect())
+	}
+	if player.core != 0 && !showPlayer {
+		result = append(result, volumeSlider(compactVolumeGeometry()))
+	}
+	return result
+}
 func optionControls() []control {
 	x := side + 44
 	w := width - side - 48
@@ -1126,14 +1185,7 @@ func paintUI(dc uintptr) {
 		text(dc, rect{x + 20, 148, r - 100, 175}, tr("Application volume"), fg, titleFont, 0x24)
 		text(dc, rect{x + 20, 175, r - 90, 201}, tr("Independent of Windows master volume."), dim, smallFont, 0x24)
 		text(dc, rect{r - 108, 152, r - 20, 198}, fmt.Sprintf("%d %%", volume), orange, valueFont, 0x26)
-		sr := sliderRect()
-		cy := (sr.T + sr.B) / 2
-		pos := sr.L + int32(volume)*(sr.R-sr.L)/100
-		rounded(dc, rect{sr.L, cy - 4, sr.R, cy + 4}, 8, outline, outline)
-		if pos > sr.L {
-			rounded(dc, rect{sr.L, cy - 4, pos, cy + 4}, 8, orange, orange)
-		}
-		rounded(dc, rect{pos - 9, cy - 9, pos + 9, cy + 9}, 18, orange, orange)
+		drawVolumeSlider(dc, sliderRect())
 		text(dc, rect{x + 266, 237, r - 16, 267}, tr(audioStatus), dim, smallFont, 0x26|0x8000)
 		rounded(dc, rect{x, 288, mid - 8, 435}, 16, surface, outline)
 		rounded(dc, rect{mid + 8, 288, r, 435}, 16, surface, outline)
@@ -1152,6 +1204,12 @@ func paintUI(dc uintptr) {
 		text(dc, rect{r.L + 24, r.T + 12, r.R - 24, r.T + 60}, "Audible", orange, titleFont, 0x24)
 		text(dc, rect{r.L + 24, r.T + 60, r.R - 24, r.B - 14}, tr(status), fg, font, 0x10)
 	}
+	if player.core != 0 && showPlayer {
+		y := height - playerVolumeH
+		fill(dc, rect{side, y, width, height}, bar)
+		line(dc, side, y, width, y+1, outline)
+		drawVolumeStrip(dc, fullVolumeGeometry())
+	}
 	if player.core != 0 && !showPlayer {
 		y := height - miniH
 		fill(dc, rect{side, y, width, height}, bar)
@@ -1168,6 +1226,7 @@ func paintUI(dc uintptr) {
 		for _, h := range miniControls() {
 			drawControl(dc, h)
 		}
+		drawVolumeStrip(dc, compactVolumeGeometry())
 	}
 }
 func showPaint() {
@@ -1196,15 +1255,22 @@ func showPaint() {
 	call(gdi, "DeleteObject", bmp)
 	call(gdi, "DeleteDC", mem)
 }
+
+var dragSlider rect
+
 func slider(x int32) {
-	r := sliderRect()
-	if r.R > r.L {
-		setVolume(int((x - r.L) * 100 / (r.R - r.L)))
-	}
+	setVolume(volumeAt(x, dragSlider.L, dragSlider.R-1))
 }
 func controls() []control {
 	a := append(navControls(), toolbarControls()...)
 	a = append(a, miniControls()...)
+	if player.core != 0 {
+		if showPlayer {
+			a = append(a, volumeMuteButton(fullVolumeGeometry()))
+		} else {
+			a = append(a, volumeMuteButton(compactVolumeGeometry()))
+		}
+	}
 	if tab == "Options" && !showPlayer {
 		a = append(a, optionControls()...)
 	}
@@ -1219,11 +1285,14 @@ func hoverAt(x, y int32) string {
 	return ""
 }
 func onClick(x, y int32) {
-	if !showPlayer && tab == "Options" && in(x, y, sliderRect()) {
-		dragging = true
-		call(user, "SetCapture", hwnd)
-		slider(x)
-		return
+	for _, r := range visibleSliders() {
+		if in(x, y, r) {
+			dragSlider = r
+			dragging = true
+			call(user, "SetCapture", hwnd)
+			slider(x)
+			return
+		}
 	}
 	for _, h := range controls() {
 		if !in(x, y, h.r) {

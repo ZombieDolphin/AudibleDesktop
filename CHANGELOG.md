@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.9
+
+- Added synchronized volume sliders and mute buttons to the full and minimized players.
+- Preserved the application-specific mixer and existing settings.
+- Added responsive volume layout and slider boundary tests.
+
 ## 0.3.7
 
 - Always store runtime data under `%LOCALAPPDATA%\AudibleDesktop\data` by default.

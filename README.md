@@ -1,6 +1,6 @@
 # Audible Desktop
 
-**Version 0.3.7 · Windows x64 · Unofficial Audible Canada desktop client**
+**Version 0.3.9 · Windows x64 · Unofficial Audible Canada desktop client**
 
 Created and maintained by **zombiedolphin**. Released under the [MIT License](LICENSE).
 
@@ -19,7 +19,7 @@ Requires Windows 10/11 x64 and Microsoft Edge WebView2 Runtime. WebView2 is not 
 - Adaptive window and website zoom, collapsible-width sidebar.
 - Single-window audiobook player and a minimized player that preserves the active WebView.
 - Centered mini-player transport controls: previous/next chapter, back/forward 30 seconds, and play/pause. Controls depend on the official player exposing its buttons; unavailable actions are disabled. Open the full player if needed.
-- Application-specific volume and mute, separate from the Windows master volume.
+- Application-specific volume and mute, separate from the Windows master volume; synchronized across Options, full player and mini-player.
 - Startup page preference: last tab, home or library.
 - Dark native shell; configurable website appearance. High-contrast play/pause glyph for the full Cloud Player in dark mode when its playback state is detectable.
 - Six native interface languages, saved automatically: English (default), French, Spanish, Korean, Japanese, Simplified Chinese.
